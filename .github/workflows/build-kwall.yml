@@ -23,7 +23,6 @@ jobs:
           SDK_DIR="https://downloads.openwrt.org/releases/25.12-SNAPSHOT/targets/qualcommax/ipq50xx/"
           SDK_FILE=$(curl -sL "$SDK_DIR" | grep -oE 'openwrt-sdk-[^"]+\.tar\.(zst|xz)' | head -n 1)
           if [ -z "$SDK_FILE" ]; then
-            echo "未在 releases/25.12-SNAPSHOT 找到 SDK，尝试从 snapshots 获取..."
             SDK_DIR="https://downloads.openwrt.org/snapshots/targets/qualcommax/ipq50xx/"
             SDK_FILE=$(curl -sL "$SDK_DIR" | grep -oE 'openwrt-sdk-[^"]+\.tar\.(zst|xz)' | head -n 1)
           fi
@@ -38,21 +37,20 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-          # 方式一：直接克隆到 package/ 目录
           git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/kwall-packages
           git clone --depth=1 https://github.com/kiddin9/openwrt-kwall.git package/openwrt-kwall
 
       - name: Configure and Compile KWall
-   working-directory: sdk
-   run: |
-     make defconfig
-     echo "CONFIG_PACKAGE_sing-box-extended=m" >> .config
-     echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
-     echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
-     make defconfig
+        working-directory: sdk
+        run: |
+          make defconfig
+          echo "CONFIG_PACKAGE_sing-box-extended=m" >> .config
+          echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
+          echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
+          make defconfig
 
-     make package/sing-box-extended/compile -j$(nproc) || true
-     make package/luci-app-kwall/compile -j$(nproc)
+          make package/sing-box-extended/compile -j$(nproc) || true
+          make package/luci-app-kwall/compile -j$(nproc)
 
       - name: Collect APK packages
         run: |
