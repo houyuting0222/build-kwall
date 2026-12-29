@@ -49,7 +49,7 @@ jobs:
           echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
           make defconfig
 
-          make package/sing-box-extended/compile -j$(nproc) || true
+          make package/openwrt-kwall/sing-box-extended/compile -j1 V=s
           make package/luci-app-kwall/compile -j$(nproc)
 
       - name: Collect APK packages
