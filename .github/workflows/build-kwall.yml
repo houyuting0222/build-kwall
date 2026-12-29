@@ -49,17 +49,25 @@ jobs:
           echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
           make defconfig
 
-          rm -f dl/sing-box_p1.14.10_p2.7.6.tar.gz dl/sing-box-extended-*.tar.gz
-          sed -ri 's/_p2\.7\.6/-extended-2.7.6/g; s/_p/-extended-/g' package/openwrt-kwall/sing-box-extended/Makefile
+          rm -f dl/sing-box_p1.14.10_p2.7.6.tar.gz
 
           python3 - <<'EOF'
           from pathlib import Path
           p = Path("package/openwrt-kwall/sing-box-extended/Makefile")
           s = p.read_text(encoding="utf-8")
+          # 先把误改的 _p 还原成 -extended-
+          s = s.replace("_p2.7.6", "-extended-2.7.6").replace("_p", "-extended-")
+
           lines = []
           for line in s.splitlines():
-              if not any(k in line for k in ("URL", "SOURCE", "HASH", "COMMIT", "VERSION", "PKG_SOURCE_VERSION")):
-                  line = line.replace("1.14.10-extended-2.7.6", "1.14.10.2.7.6")
+              # 1. 下载链接、文件名、解压目录把 $(PKG_VERSION) 写死为真实版本，防止 404
+              if any(k in line for k in ("PKG_SOURCE", "PKG_BUILD_DIR")):
+                  line = line.replace("$(PKG_VERSION)", "1.14.10-extended-2.7.6")
+              # 2. 真正的包版本号改成 apk 合法格式
+              if line.startswith("PKG_VERSION"):
+                  line = "PKG_VERSION:=1.14.10.2.7.6"
+              else:
+                  line = line.replace("1.14.10-extended-2.7.6", "1.14.10.2.7.6") if "PKG_SOURCE" not in line and "PKG_BUILD_DIR" not in line else line
               lines.append(line)
           p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
