@@ -48,7 +48,22 @@ jobs:
           echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
           echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
           make defconfig
-          sed -ri 's/-extended-2\.7\.6/_p2.7.6/g; s/-extended-/_p/g' package/openwrt-kwall/sing-box-extended/Makefile
+
+          rm -f dl/sing-box_p1.14.10_p2.7.6.tar.gz dl/sing-box-extended-*.tar.gz
+          sed -ri 's/_p2\.7\.6/-extended-2.7.6/g; s/_p/-extended-/g' package/openwrt-kwall/sing-box-extended/Makefile
+
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("package/openwrt-kwall/sing-box-extended/Makefile")
+          s = p.read_text(encoding="utf-8")
+          lines = []
+          for line in s.splitlines():
+              if not any(k in line for k in ("URL", "SOURCE", "HASH", "COMMIT", "VERSION", "PKG_SOURCE_VERSION")):
+                  line = line.replace("1.14.10-extended-2.7.6", "1.14.10.2.7.6")
+              lines.append(line)
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+
           make package/openwrt-kwall/sing-box-extended/compile -j1 V=s
           make package/luci-app-kwall/compile -j$(nproc)
 
