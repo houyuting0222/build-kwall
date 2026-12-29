@@ -43,17 +43,16 @@ jobs:
           git clone --depth=1 https://github.com/kiddin9/openwrt-kwall.git package/openwrt-kwall
 
       - name: Configure and Compile KWall
-        working-directory: sdk
-        run: |
-          make defconfig
-          # 仅勾选 sing-box-extended 与 luci-app-kwall
-          echo "CONFIG_PACKAGE_sing-box-extended=m" >> .config
-          echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
-          echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
-          make defconfig
+   working-directory: sdk
+   run: |
+     make defconfig
+     echo "CONFIG_PACKAGE_sing-box-extended=m" >> .config
+     echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
+     echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
+     make defconfig
 
-          make package/sing-box-extended/compile V=s || true
-          make package/luci-app-kwall/compile V=s
+     make package/sing-box-extended/compile -j$(nproc) || true
+     make package/luci-app-kwall/compile -j$(nproc)
 
       - name: Collect APK packages
         run: |
