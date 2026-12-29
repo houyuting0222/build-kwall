@@ -20,10 +20,17 @@ jobs:
 
       - name: Download OpenWrt 25.12-SNAPSHOT SDK (qualcommax/ipq50xx)
         run: |
-          wget -qO sdk.tar.zst "https://mirrors.vsean.net/openwrt/releases/25.12-SNAPSHOT/targets/qualcommax/ipq50xx/openwrt-sdk-25.12-SNAPSHOT-qualcommax-ipq50xx_gcc-14.3.0_musl.Linux-x86_64.tar.zst" || \
-          wget -qO sdk.tar.zst "$(curl -s https://mirrors.vsean.net/openwrt/releases/25.12-SNAPSHOT/targets/qualcommax/ipq50xx/ | grep -oE 'openwrt-sdk-[^"]+\.tar\.(zst|xz)' | head -n 1 | sed 's|^|https://mirrors.vsean.net/openwrt/releases/25.12-SNAPSHOT/targets/qualcommax/ipq50xx/|')"
+          SDK_DIR="https://downloads.openwrt.org/releases/25.12-SNAPSHOT/targets/qualcommax/ipq50xx/"
+          SDK_FILE=$(curl -sL "$SDK_DIR" | grep -oE 'openwrt-sdk-[^"]+\.tar\.(zst|xz)' | head -n 1)
+          if [ -z "$SDK_FILE" ]; then
+            echo "未在 releases/25.12-SNAPSHOT 找到 SDK，尝试从 snapshots 获取..."
+            SDK_DIR="https://downloads.openwrt.org/snapshots/targets/qualcommax/ipq50xx/"
+            SDK_FILE=$(curl -sL "$SDK_DIR" | grep -oE 'openwrt-sdk-[^"]+\.tar\.(zst|xz)' | head -n 1)
+          fi
+          echo "准备下载: ${SDK_DIR}${SDK_FILE}"
+          wget -O sdk.tar "${SDK_DIR}${SDK_FILE}"
           mkdir -p sdk
-          tar -xf sdk.tar.zst -C sdk --strip-components=1
+          tar -xf sdk.tar -C sdk --strip-components=1
 
       - name: Update SDK Feeds & Clone KWall (Method 1)
         working-directory: sdk
