@@ -48,7 +48,7 @@ jobs:
           echo "CONFIG_PACKAGE_luci-app-kwall=m" >> .config
           echo "CONFIG_PACKAGE_luci-i18n-kwall-zh-cn=m" >> .config
           make defconfig
-
+          sed -ri 's/-extended-2\.7\.6/_p2.7.6/g; s/-extended-/_p/g' package/openwrt-kwall/sing-box-extended/Makefile
           make package/openwrt-kwall/sing-box-extended/compile -j1 V=s
           make package/luci-app-kwall/compile -j$(nproc)
 
